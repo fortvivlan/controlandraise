@@ -64,7 +64,8 @@
                 arabic: 'Арабский',
                 old_norse: 'Древнеисландский',
                 even: 'Эвенский',
-                khakas: 'Хакасский'
+                khakas: 'Хакасский',
+                kazakh: 'Казахский'
             }
         },
         en: {
@@ -125,7 +126,8 @@
                 arabic: 'Arabic',
                 old_norse: 'Old Norse',
                 even: 'Even',
-                khakas: 'Khakas'
+                khakas: 'Khakas',
+                kazakh: 'Kazakh'
             }
         }
     };
