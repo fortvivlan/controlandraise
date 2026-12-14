@@ -65,7 +65,8 @@
                 old_norse: 'Древнеисландский',
                 even: 'Эвенский',
                 khakas: 'Хакасский',
-                kazakh: 'Казахский'
+                kazakh: 'Казахский',
+                bagvalal: 'Багвалинский'
             }
         },
         en: {
@@ -127,7 +128,8 @@
                 old_norse: 'Old Norse',
                 even: 'Even',
                 khakas: 'Khakas',
-                kazakh: 'Kazakh'
+                kazakh: 'Kazakh',
+                bagvalal: 'Bagvalal'
             }
         }
     };
