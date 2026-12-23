@@ -53,6 +53,26 @@
     margin-right: 5px;
 }
 
+.question-list {
+    margin: 0 0 4px 24px;
+}
+
+.question-list summary {
+    color: #26789e;
+    cursor: pointer;
+}
+
+.question-list .checkbox-item {
+    align-items: flex-start;
+    margin: 6px 0 0 16px;
+}
+
+.question-list .checkbox-item label {
+    margin-bottom: 0;
+    font-weight: normal;
+    color: inherit;
+}
+
 .button-group {
     display: flex;
     gap: 10px;
@@ -180,7 +200,7 @@ button:disabled {
 <div id="controls" class="controls" style="display: none;">
     
     <div class="control-group">
-        <label>Select question groups:</label>
+        <label>Select groups or individual questions:</label>
         <div class="checkbox-list" id="groupCheckboxes"></div>
     </div>
 

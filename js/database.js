@@ -18,7 +18,8 @@
                 `Всего вопросов: ${stats.total_questions} | ` +
                 `Полностью заполненных: ${stats.complete_responses} | ` +
                 `Доступно языков: ${stats.available_languages.length}`,
-            selectGroup: 'Пожалуйста, выберите хотя бы одну группу вопросов',
+            groupQuestions: (number) => `Вопросы группы ${number}`,
+            selectQuestion: 'Пожалуйста, выберите хотя бы один вопрос или группу вопросов',
             selectLanguage: 'Пожалуйста, выберите хотя бы один язык',
             loadError: 'Ошибка загрузки данных: ',
             invalidData: 'Некорректный формат файла базы данных',
@@ -81,7 +82,8 @@
                 `Total questions: ${stats.total_questions} | ` +
                 `Complete responses: ${stats.complete_responses} | ` +
                 `Available languages: ${stats.available_languages.length}`,
-            selectGroup: 'Please select at least one question group',
+            groupQuestions: (number) => `Questions in group ${number}`,
+            selectQuestion: 'Please select at least one question or question group',
             selectLanguage: 'Please select at least one language',
             loadError: 'Error loading data: ',
             invalidData: 'Invalid database file format',
@@ -213,6 +215,7 @@
 
         wrapper.append(input, label);
         container.appendChild(wrapper);
+        return input;
     }
 
     function createGroupCheckboxes() {
@@ -220,15 +223,50 @@
         container.replaceChildren();
         [...database.groups]
             .sort((a, b) => Number(a.group_number) - Number(b.group_number))
-            .forEach((group) =>
-                appendCheckbox(
-                    container,
+            .forEach((group) => {
+                const groupContainer = document.createElement('div');
+                container.appendChild(groupContainer);
+                const groupCheckbox = appendCheckbox(
+                    groupContainer,
                     'group',
                     group.group_number,
                     text.groupLabel(group),
                     false
-                )
-            );
+                );
+
+                const details = document.createElement('details');
+                details.className = 'question-list';
+                const summary = document.createElement('summary');
+                summary.textContent = text.groupQuestions(group.group_number);
+                const questions = document.createElement('div');
+                questions.lang = 'ru';
+                details.append(summary, questions);
+                groupContainer.appendChild(details);
+
+                const questionCheckboxes = [];
+                database.questions.forEach((question, index) => {
+                    if (question.group_number === group.group_number) {
+                        questionCheckboxes.push(appendCheckbox(
+                            questions,
+                            'question',
+                            index,
+                            question.question_text || question.question_number,
+                            false
+                        ));
+                    }
+                });
+
+                groupCheckbox.addEventListener('change', () => {
+                    questionCheckboxes.forEach((checkbox) => {
+                        checkbox.checked = groupCheckbox.checked;
+                    });
+                });
+                questions.addEventListener('change', () => {
+                    groupCheckbox.checked = questionCheckboxes.every((checkbox) => checkbox.checked);
+                    groupCheckbox.indeterminate = !groupCheckbox.checked &&
+                        questionCheckboxes.some((checkbox) => checkbox.checked);
+                });
+            });
     }
 
     function createLanguageCheckboxes() {
@@ -252,8 +290,9 @@
     }
 
     function selectAllGroups() {
-        document.querySelectorAll('[id^="group_"]').forEach((checkbox) => {
+        element('groupCheckboxes').querySelectorAll('input').forEach((checkbox) => {
             checkbox.checked = true;
+            checkbox.indeterminate = false;
         });
     }
 
@@ -269,17 +308,18 @@
     }
 
     function clearSelection() {
-        document.querySelectorAll('[id^="group_"], [id^="lang_"]').forEach((checkbox) => {
+        document.querySelectorAll('#groupCheckboxes input, #languageCheckboxes input').forEach((checkbox) => {
             checkbox.checked = false;
+            checkbox.indeterminate = false;
         });
     }
 
     function loadData() {
-        const selectedGroups = checkedValues('group');
+        const selectedQuestions = new Set(checkedValues('question'));
         const selectedLanguages = checkedValues('lang');
 
-        if (selectedGroups.length === 0) {
-            showError(text.selectGroup);
+        if (selectedQuestions.size === 0) {
+            showError(text.selectQuestion);
             return;
         }
         if (selectedLanguages.length === 0) {
@@ -288,9 +328,8 @@
         }
 
         hideError();
-        const selectedGroupSet = new Set(selectedGroups);
-        currentData = database.questions.filter((question) =>
-            selectedGroupSet.has(question.group_number)
+        currentData = database.questions.filter((question, index) =>
+            selectedQuestions.has(String(index))
         );
         displayTable(currentData, selectedLanguages);
         element('resultsSection').style.display = 'block';
