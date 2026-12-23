@@ -334,6 +334,44 @@ a:hover {
     margin-bottom: 10px;
 }
 
+.home-layout {
+    display: grid;
+    grid-template-columns: minmax(17rem, 1fr) minmax(0, 2.5fr);
+    gap: clamp(20px, 3vw, 48px);
+    align-content: start;
+    align-items: start;
+    padding-inline: clamp(12px, 3vw, 48px);
+    font-size: clamp(16px, 2vw, 18px);
+}
+
+.home-news {
+    margin: 0;
+}
+
+.home-news article + article {
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid #558fa6;
+}
+
+.home-news h3 {
+    margin-top: 0;
+}
+
+.home-news article p:last-child {
+    margin-bottom: 0;
+}
+
+.project-description > :first-child {
+    margin-top: 0;
+}
+
+@media (max-width: 760px) {
+    .home-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
 .conference-references {
     margin-top: 20px;
     padding-top: 15px;
